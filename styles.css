@@ -808,7 +808,7 @@ a.fiche-image:hover img { transform: scale(1.05); }
 ========================================= */
 
 /* L'arc-en-ciel reste sur les pages courtes : ailleurs, il passerait sous le menu ou sous du texte */
-:is(.page-accueil, body:has(.panneau-lecture)) { --motif: repeating-radial-gradient(circle at 44% 46%, rgba(255, 224, 190, 0.05) 0 1px, transparent 1px 10px); }
+:is(.page-accueil, body:has(.panneau-lecture, .lecture-large)) { --motif: repeating-radial-gradient(circle at 44% 46%, rgba(255, 224, 190, 0.05) 0 1px, transparent 1px 10px); }
 @media (max-width: 1000px) {
     body { --motif: repeating-radial-gradient(circle at 50% 46%, rgba(255, 224, 190, 0.05) 0 1px, transparent 1px 10px); }
 }
@@ -900,6 +900,16 @@ a.fiche-image:hover img { transform: scale(1.05); }
 
 .lecture.lecture-simple { grid-template-columns: minmax(0, 1000px); justify-content: center; padding-top: 44px; }
 .lecture-simple > .retour { justify-self: start; }
+/* Mentions légales : la largeur d'un article, et deux colonnes pour garder des lignes faciles à lire */
+@media (min-width: 1001px) {
+    .lecture.lecture-large { grid-template-columns: minmax(0, 1fr); padding-block: 26px 44px; }
+    .lecture-large .feuille { --marge-v: 34px; --marge-h: clamp(36px, 5vw, 110px); }
+    .lecture-large h1 { font-size: clamp(30px, 2.7vw, 50px); }
+    .lecture-large .article-texte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(40px, 5vw, 96px); margin-top: 22px; font-size: clamp(17px, 1vw, 20px); line-height: 1.6; }
+    .lecture-large .article-texte section + section { margin-top: 0; }
+    .lecture-large .article-texte h2 { margin-bottom: 8px; font-size: clamp(24px, 1.55vw, 30px); }
+    .lecture-large .article-texte :is(p, ul) + :is(p, ul) { margin-top: 0.8em; }
+}
 .lecture-simple .touches { margin-top: 28px; }
 
 /* ---------- Texte, au centre ---------- */
