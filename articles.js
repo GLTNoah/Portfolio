@@ -15,8 +15,8 @@
                   $ ligne de code
 ========================================= */
 
-// L'adresse de mon premier portfolio. À changer quand le nouveau site prendra sa place (aussi dans index.html).
-const ANCIEN_SITE = 'https://noahglt-dev.com/';
+// L'adresse de mon premier portfolio (aussi dans index.html)
+const ANCIEN_SITE = 'https://ancien.noahglt-dev.com/';
 
 const ARTICLES = {
     studio: {
@@ -36,7 +36,7 @@ const ARTICLES = {
 
 La pièce de mon premier portfolio servait de minuteur Pomodoro. Elle marchait, mais elle ne disait pas grand-chose de moi. J'ai gardé l'idée d'une pièce en pixel art où l'on clique sur les objets, et j'en ai changé l'usage : ici, on fait de la musique.
 
-Le principe tient en une phrase. Un clic sur un instrument l'ajoute au morceau, un deuxième clic l'arrête, et la platine change de disque. La rubrique Studio montre ce qu'il y a derrière : six pistes, seize cases par piste, et une colonne allumée qui suit la musique.
+Le principe tient en une phrase. Un clic sur un instrument, et le personnage va en jouer : son jeu s'ajoute à la musique en cours, sans jamais la couper. La platine, elle, change de disque. La rubrique Studio montre ce qu'il y a derrière : six pistes, seize cases par piste, et une colonne allumée qui suit la musique.
 
 ## Fabriquer un son sans fichier
 

@@ -108,7 +108,7 @@ function charger(numero) {
     PISTES.forEach(({ id }) => { morceau.pistes[id] = lireMotif(DISQUES[numero].motif[id]); });
 }
 charger(0);
-PISTES.forEach(({ id }) => morceau.actives.add(id));
+// Aucune piste choisie au départ : la lecture les prend alors toutes
 
 /* ---------- Un morceau tient dans une courte adresse ----------
    0-112-1111-1010-... : le disque, le tempo, seize pas par piste, les pistes actives */
@@ -239,6 +239,7 @@ const CLAVIERS = {
     piano:   { ondes: [['sine', 1, 0], ['sine', 2, 4], ['triangle', 1, -4]], force: 0.10, duree: 1.3, attaque: 0.006, clair: [2400, 800] },
     cuivres: { ondes: [['sawtooth', 1, -7], ['sawtooth', 1, 7]], force: 0.17, duree: 0.22, attaque: 0.012, clair: [3000, 800] },
     nappe:   { ondes: [['sawtooth', 1, -10], ['sawtooth', 1, 10]], force: 0.16, duree: 2.1, attaque: 0.08, clair: [1700, 700] },
+    perles:  { ondes: [['triangle', 1, 0], ['sine', 2, 3]], force: 0.24, duree: 0.34, attaque: 0.004, clair: [4200, 1500] },
     sombre:  { ondes: [['triangle', 1, -6], ['sawtooth', 0.5, 6]], force: 0.15, duree: 1.4, attaque: 0.03, clair: [1000, 380] },
 };
 function clavier(ctx, sortie, t, { clavier: genre }, notes) {
@@ -278,12 +279,20 @@ function guitare(ctx, sortie, t, { guitare: brillance }, note) {
     source.start(t);
 }
 
+// Un tom : la grosse caisse en plus aigu et plus court
+function tom(ctx, sortie, t, frequence) {
+    const corps = onde(ctx, 'sine', frequence * 1.7, t, t + 0.4);
+    corps.frequency.exponentialRampToValueAtTime(frequence, t + 0.06);
+    corps.connect(enveloppe(ctx, t, 0.9, 0.28)).connect(sortie);
+}
+
 /* =========================================
    LA TABLE DE MIXAGE
    Un volume par piste, un écho, puis un compresseur qui évite la saturation
 ========================================= */
 
 const NIVEAUX = { grosse: 0.6, claire: 0.8, charley: 0.4, basse: 0.4, clavier: 0.75, guitare: 0.32 };
+const EN_DIRECT = { batterie: 0.58, basse: 0.32, clavier: 0.62, guitare: 0.44 };       // ce que joue le personnage
 const COTES = { grosse: 0, claire: 0.06, charley: 0.28, basse: 0, clavier: -0.26, guitare: 0.32 };
 
 function construireTable(ctx) {
@@ -291,6 +300,7 @@ function construireTable(ctx) {
     compresseur.threshold.value = -14;
     compresseur.ratio.value = 3;
     compresseur.release.value = 0.16;
+    sortie.gain.value = 0.85;
     compresseur.connect(sortie);
 
     const echo = ctx.createDelay(1), retour = ctx.createGain(), entreeEcho = ctx.createGain();
@@ -308,13 +318,20 @@ function construireTable(ctx) {
         if (id === 'guitare' || id === 'clavier') gain.connect(entreeEcho);
         pistes[id] = gain;
     });
+    const direct = {};
+    Object.entries(EN_DIRECT).forEach(([nom, force]) => {
+        direct[nom] = ctx.createGain();
+        direct[nom].gain.value = force;
+        direct[nom].connect(compresseur);
+        if (nom === 'guitare' || nom === 'clavier') direct[nom].connect(entreeEcho);
+    });
     const regler = () => {
         const { sons } = DISQUES[morceau.disque];
         echo.delayTime.value = 45 / morceau.tempo;          // trois pas plus tard
         entreeEcho.gain.value = sons.echo;
     };
     regler();
-    return { pistes, sortie, compresseur, regler };
+    return { pistes, direct, sortie, regler };
 }
 
 /* ---------- UN PAS ---------- */
@@ -334,12 +351,61 @@ const VOIX = {
     guitare: (ctx, sortie, t, d, pas, mesure) => guitare(ctx, sortie, t, d.sons, d.gamme[Math.max(0, d.phrase[pas] - (mesure === 3 ? 1 : 0))]),
 };
 
+/* ---------- LE JEU DU PERSONNAGE ----------
+   Quand il est à un instrument, il ajoute sa partie par-dessus la musique. Quand il s'en va, elle s'arrête.
+   Tout est tiré des accords et de la gamme du disque : cela va avec n'importe quel morceau. */
+
+const auDessus = (note, bas) => bas + (((note - bas) % 12) + 12) % 12;        // la même note, dans l'octave voulue
+const SOLO = [
+    ['x..x..x...x.x...', [7, 8, 9, 8, 7]],
+    ['..x.x..x..x.....', [6, 7, 5, 6]],
+    ['x..x..x..xx.x.x.', [7, 8, 9, 8, 7, 6, 7]],
+    ['x.......x..x....', [5, 4, 5]],
+];
+const rang = (motif, pas) => [...motif.slice(0, pas)].filter((signe) => signe === 'x').length;
+const JEU = {
+    batterie(ctx, table, t, d, pas, mesure) {
+        if (pas === 0 && mesure === 0) souffle(ctx, t, 0.9).connect(filtre(ctx, 'highpass', 5200)).connect(enveloppe(ctx, t, 0.42, 0.85, 0.002)).connect(table.direct.batterie);
+        // Un roulement pour finir la dernière mesure
+        if (mesure === 3 && pas >= 10) { tom(ctx, table.direct.batterie, t, [210, 210, 165, 165, 125, 95][pas - 10]); return true; }
+        if ('..x....x.x....x.'[pas] !== 'x') return pas === 0 && mesure === 0;
+        const leger = ctx.createGain();
+        leger.gain.value = 0.55;
+        leger.connect(table.direct.batterie);
+        claire(ctx, leger, t, { claire: 'douce' });
+        return true;
+    },
+    basse(ctx, table, t, d, pas, mesure) {
+        const motif = '...x..x....x..xx';
+        if (motif[pas] !== 'x') return false;
+        const accord = d.accords[mesure];
+        basse(ctx, table.direct.basse, t, { basse: 'synthe' }, auDessus(accord[(rang(motif, pas) + 1) % accord.length], 43), dureePas());
+        return true;
+    },
+    clavier(ctx, table, t, d, pas, mesure) {
+        const motif = 'x.xx.xx.x.xx.xx.';
+        if (motif[pas] !== 'x') return false;
+        const accord = d.accords[mesure], n = rang(motif, pas);
+        clavier(ctx, table.direct.clavier, t, { clavier: 'perles' }, [accord[n % accord.length] + (n >= accord.length ? 24 : 12)]);
+        return true;
+    },
+    guitare(ctx, table, t, d, pas, mesure) {
+        const [motif, degres] = SOLO[mesure];
+        if (motif[pas] !== 'x') return false;
+        guitare(ctx, table.direct.guitare, t, { guitare: 0.8 }, d.gamme[degres[rang(motif, pas)]]);
+        return true;
+    },
+};
+
+let enDirect = null;            // l'instrument tenu par le personnage
+
 function jouerPas(ctx, table, pas, mesure, t) {
     const disque = DISQUES[morceau.disque];
     const instant = t + (pas % 2 ? disque.swing * dureePas() : 0);
     PISTES.forEach(({ id }) => {
         if (morceau.actives.has(id) && morceau.pistes[id][pas]) VOIX[id](ctx, table.pistes[id], instant, disque, pas, mesure);
     });
+    return enDirect ? JEU[enDirect](ctx, table, instant, disque, pas, mesure) : false;
 }
 
 /* =========================================
@@ -348,7 +414,7 @@ function jouerPas(ctx, table, pas, mesure, t) {
    à l'heure de la carte son, qui est exacte.
 ========================================= */
 
-let ctx = null, table = null, volume = null, analyse = null, niveau = 0.6;
+let ctx = null, table = null, volume = null, analyse = null, niveau = 0.7;
 let minuterie = null, pas = 0, mesure = 0, prochain = 0, craquement = null;
 const attente = [];                       // les pas préparés, pour que l'image suive le son
 const etat = { pas: -1, mesure: 0, coups: {} };
@@ -372,8 +438,8 @@ function preparer() {
     // Un onglet caché n'est réveillé qu'une fois par seconde : on prend plus d'avance
     const horizon = ctx.currentTime + (document.hidden ? 1.6 : 0.12);
     while (prochain < horizon) {
-        jouerPas(ctx, table, pas, mesure, prochain);
-        attente.push({ pas, mesure, t: prochain });
+        const direct = jouerPas(ctx, table, pas, mesure, prochain);
+        attente.push({ pas, mesure, direct, t: prochain });
         if (attente.length > 64) attente.shift();          // personne ne regarde : on oublie les plus vieux
         prochain += dureePas();
         pas = (pas + 1) % PAS;
@@ -389,7 +455,7 @@ function lancer() {
     mesure = 0;
     prochain = ctx.currentTime + 0.06;
     table.sortie.gain.cancelScheduledValues(0);
-    table.sortie.gain.setValueAtTime(1, ctx.currentTime);
+    table.sortie.gain.setValueAtTime(0.85, ctx.currentTime);
     minuterie = setInterval(preparer, 30);
     preparer();
     craquer();
@@ -433,7 +499,7 @@ function poussiere(ctx) {
 
 function reglerVolume(valeur) {
     niveau = Math.min(1, Math.max(0, valeur));
-    if (volume) volume.gain.setTargetAtTime(niveau * niveau * 1.4, ctx.currentTime, 0.02);
+    if (volume) volume.gain.setTargetAtTime(niveau * niveau, ctx.currentTime, 0.02);
 }
 
 /* ---------- Ce que l'image doit savoir ---------- */
@@ -447,6 +513,7 @@ function suivre() {
         etat.pas = arrive.pas;
         etat.mesure = arrive.mesure;
         PISTES.forEach(({ id }) => { if (morceau.actives.has(id) && morceau.pistes[id][arrive.pas]) etat.coups[id] = arrive.t; });
+        if (arrive.direct) etat.coups.direct = arrive.t;
     }
     return etat;
 }
@@ -469,23 +536,17 @@ function niveaux(nombre) {
 const enCours = () => minuterie !== null;
 const instrumentActif = (nom) => PISTES.some((p) => p.instrument === nom && morceau.actives.has(p.id));
 
-// À l'arrêt, on commence par cet instrument seul. Ensuite, chacun s'ajoute ou se retire.
-function basculerInstrument(nom) {
-    const siennes = PISTES.filter((p) => p.instrument === nom).map((p) => p.id);
-    if (!enCours()) {
-        morceau.actives.clear();
-        siennes.forEach((id) => morceau.actives.add(id));
-        lancer();
-        return true;
-    }
-    const retirer = instrumentActif(nom);
-    siennes.forEach((id) => (retirer ? morceau.actives.delete(id) : morceau.actives.add(id)));
-    if (!morceau.actives.size) arreter();
-    else prevenir();
-    return !retirer;
+// Le personnage prend un instrument : il rejoint la musique en cours, sans rien couper ni relancer
+function jouerEnDirect(nom) {
+    enDirect = nom;
+    PISTES.filter((p) => p.instrument === nom).forEach(({ id }) => morceau.actives.add(id));
+    if (enCours()) prevenir();
+    else lancer();
 }
+function finirDirect() { enDirect = null; }
 
 function basculerPiste(id) {
+    if (!morceau.actives.size) PISTES.forEach((p) => morceau.actives.add(p.id));
     if (morceau.actives.has(id)) morceau.actives.delete(id);
     else morceau.actives.add(id);
     if (!morceau.actives.size) arreter();
@@ -494,12 +555,12 @@ function basculerPiste(id) {
 
 function basculerPas(id, n) {
     const plein = (morceau.pistes[id][n] = !morceau.pistes[id][n]);
-    if (plein) morceau.actives.add(id);
+    if (plein && morceau.actives.size) morceau.actives.add(id);
     // À l'arrêt, on fait entendre la note que l'on vient de poser
     if (plein && !enCours()) {
         ouvrir();
         table.sortie.gain.cancelScheduledValues(0);
-        table.sortie.gain.setValueAtTime(1, ctx.currentTime);
+        table.sortie.gain.setValueAtTime(0.85, ctx.currentTime);
         VOIX[id](ctx, table.pistes[id], ctx.currentTime + 0.02, DISQUES[morceau.disque], n, 0);
     }
     prevenir();
@@ -529,7 +590,7 @@ return {
     disque: () => DISQUES[morceau.disque],
     enCours, lancer, arreter,
     basculer: () => (enCours() ? arreter() : lancer()),
-    basculerInstrument, basculerPiste, basculerPas, instrumentActif,
+    reveiller: ouvrir, jouerEnDirect, finirDirect, basculerPiste, basculerPas, instrumentActif,
     choisirDisque, reglerTempo, reglerVolume, vider,
     volume: () => niveau,
     encoder, decoder,

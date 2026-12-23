@@ -19,7 +19,7 @@ if (partage) history.replaceState(null, '', location.pathname + location.hash);
 else Musique.decoder(memoire.lire('morceau'));
 
 const garde = parseFloat(memoire.lire('volume'));
-Musique.reglerVolume(Number.isFinite(garde) ? garde : 0.6);
+Musique.reglerVolume(Number.isFinite(garde) ? garde : 0.7);
 volume.value = Musique.volume();
 
 /* ---------- LES NIVEAUX ---------- */

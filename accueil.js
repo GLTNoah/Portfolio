@@ -143,7 +143,7 @@ const disques = Musique.DISQUES.map((disque, numero) => {
 Musique.quandChange(() => {
     const { morceau } = Musique, joue = Musique.enCours();
     lignes.forEach(({ id, ligne, nom, boutons }) => {
-        const active = morceau.actives.has(id);
+        const active = !morceau.actives.size || morceau.actives.has(id);
         ligne.classList.toggle('coupee', !active);
         nom.setAttribute('aria-pressed', active);
         boutons.forEach((b, n) => b.setAttribute('aria-pressed', morceau.pistes[id][n]));
@@ -188,7 +188,7 @@ if (Lecteur.partage) $('studio-intro').textContent = 'On vous a envoyé un morce
    CONTACT
 ========================================= */
 
-$('copier-mail').addEventListener('click', (e) => copier(e.currentTarget, 'nhguillot@gmail.com', 'Adresse copiée'));
+$('copier-mail').addEventListener('click', (e) => copier(e.currentTarget, 'nhguillot@gmail.com', 'Copié'));
 
 /* =========================================
    SUITE DE LA PAGE

@@ -38,7 +38,7 @@
             <button type="button" class="lecteur-bouton" id="lecteur-bouton" aria-label="Lancer la musique"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path class="icone-lecture" d="M5 3h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1H9v1H7v1H5z"/><path class="icone-arret" d="M4 4h8v8H4z"/></svg></button>
             <a class="lecteur-titre" href="index.html#studio"><strong id="lecteur-titre">Samedi soir</strong><small id="lecteur-detail">Disco, 112 bpm</small></a>
             <canvas id="lecteur-niveaux" width="41" height="29" aria-hidden="true"></canvas>
-            <input type="range" id="lecteur-volume" min="0" max="1" step="0.05" value="0.6" aria-label="Volume">
+            <input type="range" id="lecteur-volume" min="0" max="1" step="0.05" value="0.7" aria-label="Volume">
         </div>
         <a class="touche touche-cv" href="CV_GuillotNoah.pdf" download>Télécharger le CV</a>
     </header>
@@ -115,7 +115,7 @@
                     <section class="face face-b">
                         <div class="face-tete">
                             <h2><span>Face B</span> Mon premier portfolio</h2>
-                            <a class="lien-fort" href="https://noahglt-dev.com/" target="_blank" rel="noopener">Voir l'ancienne version</a>
+                            <a class="lien-fort" href="https://ancien.noahglt-dev.com/" target="_blank" rel="noopener">Voir l'ancienne version</a>
                         </div>
                         <p>À la base, mon portfolio, c'était ça : un hommage à Resident Evil, avec un inventaire, une carte pour changer d'ambiance et un Pomodoro jouable. J'ai préféré repartir sur quelque chose qui me ressemble plus : la musique et les vinyles.</p>
                         <div class="grille grille-2">
@@ -189,16 +189,21 @@
                 <div class="contact">
                     <div class="contact-texte">
                         <h1 tabindex="-1">Une alternance <br>à proposer&nbsp;?</h1>
-                        <p>Le plus simple est de m'écrire. Je cherche un poste de développeur ou de gestionnaire de base de données.</p>
-                        <a class="contact-mail" href="mailto:nhguillot@gmail.com">nhguillot@gmail.com</a>
-                        <div class="touches">
-                            <button type="button" class="touche" id="copier-mail">Copier l'adresse</button>
-                            <a class="touche" href="https://github.com/GLTNoah" target="_blank" rel="me noopener noreferrer">GitHub</a>
-                            <a class="touche" href="https://www.linkedin.com/in/noah-guillot-b1b836306" target="_blank" rel="me noopener noreferrer">LinkedIn</a>
-                        </div>
-                        <a class="mentions" href="mentions.html">Mentions légales</a>
+                        <p>Je cherche un poste de développeur ou de gestionnaire de base de données. Le plus simple est de m'écrire.</p>
+                        <dl class="infos coordonnees">
+                            <div><dt>E-mail</dt><dd><a href="mailto:nhguillot@gmail.com">nhguillot@gmail.com</a><button type="button" class="bouton-texte" id="copier-mail">Copier</button></dd></div>
+                            <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/noah-guillot-b1b836306" target="_blank" rel="me noopener noreferrer">Noah Guillot</a></dd></div>
+                            <div><dt>GitHub</dt><dd><a href="https://github.com/GLTNoah" target="_blank" rel="me noopener noreferrer">GLTNoah</a></dd></div>
+                            <div><dt>Mobilité</dt><dd>Toulouse et alentours</dd></div>
+                        </dl>
                     </div>
-                    <img class="contact-image" src="images/objet-micro.webp" width="414" height="438" alt="">
+                    <!-- Un album imaginaire : la pochette, son titre, et le disque qui sort -->
+                    <div class="album" data-motif="rayons" aria-hidden="true">
+                        <div class="album-pochette">
+                            <img src="images/objet-micro.webp" width="414" height="438" alt="">
+                            <p><strong>Noah Guillot</strong><span>Alternance 2027</span></p>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -206,5 +211,6 @@
 
     <button type="button" class="touche suite" id="suite" aria-label="Voir la suite" title="Voir la suite" hidden><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 5h2v1h1v1h1v1h1v1h1v1h2V9h1V8h1V7h1V6h1V5h2v2h-1v1h-1v1h-1v1h-1v1h-1v1H6v-1H5v-1H4V9H3V8H2V7H1z"/></svg></button>
 
+    <a class="mentions" href="mentions.html">Mentions légales</a>
 </body>
 </html>

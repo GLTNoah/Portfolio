@@ -1,6 +1,6 @@
 /* =========================================
    LE STUDIO
-   Un clic sur un instrument : il entre dans le morceau, et le personnage va en jouer.
+   Un clic sur un instrument : le personnage y va, puis ajoute son jeu à la musique en cours.
    Le décor vient de decor.js, le personnage de personnage.js, le son de musique.js.
 ========================================= */
 
@@ -14,10 +14,10 @@ const { W, D, OX, OY, P } = Decor;
 ========================================= */
 
 const OBJETS = [
-    { id: 'batterie', nom: 'La batterie', article: 'la batterie', boite: [54, 46, 0, 42, 28, 30], place: [76, 48], haut: 7, couleur: '#ff8a5c' },
-    { id: 'basse', nom: 'La basse', article: 'la basse', boite: [13, 91, 0, 17, 16, 30], place: [42, 101], couleur: '#ffc24a' },
-    { id: 'clavier', nom: 'Le clavier', article: 'le clavier', boite: [104, 40, 0, 32, 12, 20], place: [126, 58], dos: true, couleur: '#ffe9b0' },
-    { id: 'guitare', nom: 'La guitare', article: 'la guitare', boite: [124, 84, 0, 15, 14, 28], place: [112, 98], couleur: '#7fe0d4' },
+    { id: 'batterie', nom: 'La batterie', article: 'la batterie', vers: "Il s'installe à la batterie.", joue: 'à la batterie', boite: [54, 46, 0, 42, 28, 30], place: [76, 48], haut: 7, couleur: '#ff8a5c' },
+    { id: 'basse', nom: 'La basse', article: 'la basse', vers: 'Il va chercher la basse.', joue: 'à la basse', boite: [13, 91, 0, 17, 16, 30], place: [42, 101], couleur: '#ffc24a' },
+    { id: 'clavier', nom: 'Le clavier', article: 'le clavier', vers: "Il s'installe au clavier.", joue: 'au clavier', boite: [104, 40, 0, 32, 12, 20], place: [126, 58], dos: true, couleur: '#ffe9b0' },
+    { id: 'guitare', nom: 'La guitare', article: 'la guitare', vers: 'Il va chercher la guitare.', joue: 'à la guitare', boite: [124, 84, 0, 15, 14, 28], place: [112, 98], couleur: '#7fe0d4' },
     { id: 'platine', nom: 'La platine', disque: true, boite: [18, 2, 0, 36, 16, 26], place: [51, 26], dos: true },
     { id: 'bacs', nom: 'Les bacs à vinyles', disque: true, boite: [118, 3, 0, 28, 14, 24], place: [131, 26], dos: true },
 ];
@@ -110,19 +110,12 @@ function marcherVers(point, arrivee = null) {
     perso.etat = 'marche';
     perso.objet = null;
     perso.arrivee = arrivee;
-}
-
-function allerJouer(o) {
-    marcherVers({ x: o.place[0], y: o.place[1] }, () => {
-        perso.objet = o;
-        perso.dos = Boolean(o.dos);
-        perso.regard = o.dos ? 1 : -1;
-    });
+    Musique.finirDirect();
 }
 
 function avancer(dt) {
     if (!perso.etapes.length) return;
-    let pas = sansAnimation.matches ? Infinity : 42 * dt;
+    let pas = sansAnimation.matches ? Infinity : 64 * dt;
     while (perso.etapes.length && pas > 0) {
         const etape = perso.etapes[0];
         const dx = etape.x - perso.x, dy = etape.y - perso.y, distance = Math.hypot(dx, dy);
@@ -151,15 +144,26 @@ function avancer(dt) {
    CLICS
 ========================================= */
 
+// Rien ne change au moment du clic : tout se passe quand le personnage arrive
 function toucher(o) {
-    if (o.disque) {
-        Musique.choisirDisque((Musique.morceau.disque + 1) % Musique.DISQUES.length);
-        if (!Musique.enCours()) Musique.lancer();
-        const { nom, style, tempo } = Musique.disque();
-        message(`Disque suivant : ${nom}. ${style}, ${tempo} battements par minute.`, 5000);
-        allerJouer(o);
-    } else if (Musique.basculerInstrument(o.id)) allerJouer(o);
-    else if (perso.objet === o) perso.objet = null;
+    Musique.reveiller();                        // le navigateur n'autorise le son qu'après un clic
+    if (perso.objet === o) return o.disque ? changerDisque() : undefined;
+    message(o.disque ? 'Il va changer de disque.' : o.vers, 6000);
+    marcherVers({ x: o.place[0], y: o.place[1] }, () => {
+        perso.objet = o;
+        perso.dos = Boolean(o.dos);
+        perso.regard = o.dos ? 1 : -1;
+        messageJusqua = 0;
+        if (o.disque) changerDisque();
+        else Musique.jouerEnDirect(o.id);
+    });
+}
+
+function changerDisque() {
+    Musique.choisirDisque((Musique.morceau.disque + 1) % Musique.DISQUES.length);
+    if (!Musique.enCours()) Musique.lancer();
+    const { nom, style, tempo } = Musique.disque();
+    message(`Disque suivant : ${nom}. ${style}, ${tempo} battements par minute.`, 5000);
 }
 
 /* =========================================
@@ -182,10 +186,10 @@ const phrase = (texte) => texte[0].toUpperCase() + texte.slice(1);
 function dire(t) {
     if (t < messageJusqua) return;
     const jouent = INSTRUMENTS.filter((o) => Musique.enCours() && Musique.instrumentActif(o.id));
-    let texte = 'Cliquez sur un instrument, il se met à jouer.';
+    let texte = 'Cliquez sur un instrument, le personnage va en jouer.';
     if (survol?.disque) texte = `${survol.nom} : changer de disque`;
-    else if (survol) texte = `${survol.nom} : ${jouent.includes(survol) ? 'arrêter' : 'faire jouer'}`;
-    else if (jouent.length === INSTRUMENTS.length) texte = `Tout le groupe joue « ${Musique.disque().nom} ».`;
+    else if (survol) texte = `${survol.nom} : en jouer`;
+    else if (jouent.length === INSTRUMENTS.length) texte = `Tout le groupe joue « ${Musique.disque().nom} »${perso.objet?.joue ? `, et il improvise ${perso.objet.joue}` : ''}.`;
     else if (jouent.length) texte = `${phrase(liste(jouent.map((o) => o.article)))} ${jouent.length > 1 ? 'jouent' : 'joue'}. Ajoutez un autre instrument.`;
     if (info.textContent !== texte) info.textContent = texte;
 }
@@ -193,7 +197,7 @@ function dire(t) {
 const pixel = (point, couleur, l = 1, h = 1) => { ctx.fillStyle = couleur; ctx.fillRect(Math.round(point[0]), Math.round(point[1]), l, h); };
 
 function choisirPose(t, pas) {
-    if (perso.etat === 'marche') return `${perso.dos ? 'dos' : 'face'}-pas${Math.floor(t / 130) % 4}`;
+    if (perso.etat === 'marche') return `${perso.dos ? 'dos' : 'face'}-pas${Math.floor(t / 100) % 4}`;
     const o = perso.objet, temps = pas < 0 ? 0 : Math.floor(pas / 2) % 2;
     const anime = pas >= 0 && !sansAnimation.matches;
     if (o?.disque) return `clavier${anime ? temps : 0}`;
@@ -209,17 +213,23 @@ const enMain = () => (perso.etat !== 'marche' && Musique.enCours() && perso.obje
 /* ---------- Ce qui bouge avec la musique ---------- */
 
 const notes = [], dernierCoup = {};
+const poserNote = (x, y, t, couleur) => notes.push({ x: x - 8 + ((notes.length * 5 + Math.floor(t / 90)) % 17), y, t, couleur });
 const TETES = { batterie: P(75, 60, 34), basse: P(28, 99, 36), clavier: P(120, 46, 24), guitare: P(132, 96, 32) };
 
 function lancerNotes(t, coups) {
     if (sansAnimation.matches) return;
-    Musique.PISTES.forEach(({ id, instrument }, n) => {
+    Musique.PISTES.forEach(({ id, instrument }) => {
         if (coups[id] === undefined || coups[id] === dernierCoup[id]) return;
         dernierCoup[id] = coups[id];
         if (id === 'charley' || notes.length > 26) return;
-        const [x, y] = TETES[instrument];
-        notes.push({ x: x - 8 + ((n * 7 + notes.length * 5) % 17), y, t, couleur: INSTRUMENTS.find((o) => o.id === instrument).couleur });
+        poserNote(...TETES[instrument], t, INSTRUMENTS.find((o) => o.id === instrument).couleur);
     });
+    // Celles du personnage partent de sa tête
+    if (coups.direct !== undefined && coups.direct !== dernierCoup.direct) {
+        dernierCoup.direct = coups.direct;
+        const [x, y] = P(perso.x, perso.y);
+        poserNote(x, y - 36, t, '#ffffff');
+    }
 }
 function dessinerNotes(t) {
     for (let i = notes.length - 1; i >= 0; i--) {
