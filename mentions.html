@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mentions légales, Noah Guillot</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="polices/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="polices/atkinson-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <script src="commun.js"></script>
+    <script src="musique.js" defer></script>
+    <script src="lecteur.js" defer></script>
+</head>
+<body class="page-article">
+    <a class="lien-evitement" href="#texte">Aller au texte</a>
+
+    <header class="entete">
+        <a class="marque" href="index.html">Noah Guillot</a>
+        <div class="lecteur" role="group" aria-label="Lecteur de musique">
+            <button type="button" class="lecteur-bouton" id="lecteur-bouton" aria-label="Lancer la musique"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path class="icone-lecture" d="M5 3h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1H9v1H7v1H5z"/><path class="icone-arret" d="M4 4h8v8H4z"/></svg></button>
+            <a class="lecteur-titre" href="index.html#studio"><strong id="lecteur-titre">Samedi soir</strong><small id="lecteur-detail">Disco, 112 bpm</small></a>
+            <canvas id="lecteur-niveaux" width="41" height="29" aria-hidden="true"></canvas>
+            <input type="range" id="lecteur-volume" min="0" max="1" step="0.05" value="0.6" aria-label="Volume">
+        </div>
+        <a class="touche touche-cv" href="CV_GuillotNoah.pdf" download>Télécharger le CV</a>
+    </header>
+
+    <nav class="objets" aria-label="Navigation principale">
+        <a class="vers-accueil" href="index.html"><svg width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-2v6h-4v-4H7v4H3V9H1V8h1V7h1V6h1V5h1V4h1V3h1z"/></svg><span>Accueil</span></a>
+        <a href="index.html#projets"><span class="pochette" data-motif="rayons"><img src="images/objet-bac.webp" width="606" height="570" alt=""></span><span class="etiquette"><strong>Projets</strong></span></a>
+        <a href="index.html#articles"><span class="pochette" data-motif="ecailles"><img src="images/objet-magazines.webp" width="678" height="456" alt=""></span><span class="etiquette"><strong>Articles</strong></span></a>
+        <a href="index.html#competences"><span class="pochette" data-motif="blocs"><img src="images/objet-mixage.webp" width="756" height="540" alt=""></span><span class="etiquette"><strong>Compétences</strong></span></a>
+        <a href="index.html#parcours"><span class="pochette" data-motif="route"><img src="images/objet-cassette.webp" width="588" height="612" alt=""></span><span class="etiquette"><strong>Parcours</strong></span></a>
+        <a href="index.html#studio"><span class="pochette" data-motif="cible"><img src="images/objet-platine.webp" width="864" height="540" alt=""></span><span class="etiquette"><strong>Studio</strong></span></a>
+        <a href="index.html#contact"><span class="pochette" data-motif="points"><img src="images/objet-micro.webp" width="414" height="438" alt=""></span><span class="etiquette"><strong>Contact</strong></span></a>
+    </nav>
+
+    <div class="lecture lecture-simple">
+        <main class="feuille">
+            <h1>Mentions légales</h1>
+            <article class="article-texte" id="texte">
+                    <section>
+                        <h2>Éditeur du site</h2>
+                        <p>Ce site est un portfolio personnel, édité à titre non professionnel par <strong>Noah Guillot</strong>, particulier résidant à Toulouse (France).</p>
+                        <p>Directeur de la publication : Noah Guillot. Contact : <a href="mailto:nhguillot@gmail.com">nhguillot@gmail.com</a></p>
+                    </section>
+                    <section>
+                        <h2>Hébergement</h2>
+                        <p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a></p>
+                    </section>
+                    <section>
+                        <h2>Données personnelles</h2>
+                        <p>Ce site ne collecte aucune donnée personnelle : ni formulaire, ni mesure d'audience, ni publicité, ni cookie.</p>
+                        <p>Pour retenir vos réglages (morceau du studio, volume, fond et taille du texte des articles), il utilise le stockage local de votre navigateur. Ces informations restent sur votre appareil et peuvent être effacées à tout moment.</p>
+                        <p>Les polices et les images sont hébergées sur ce site : aucune requête n'est envoyée à un service tiers. Comme pour tout site, l'hébergeur reçoit l'adresse IP des visiteurs pour leur envoyer les pages.</p>
+                        <p>Si vous m'écrivez, votre message sert uniquement à vous répondre. Vous pouvez demander l'accès à ces échanges ou leur suppression à l'adresse ci-dessus.</p>
+                    </section>
+                    <section>
+                        <h2>Crédits</h2>
+                        <p>Le code, les textes et la mise en page de ce site sont la propriété de Noah Guillot, sauf mention contraire.</p>
+                        <ul>
+                            <li>Les images de mon premier portfolio montrent un hommage non commercial à Resident Evil, marque et création de © CAPCOM CO., LTD. Ce site n'est ni affilié, ni approuvé par Capcom.</li>
+                            <li>Illustration de la carte : image créée avec l'aide d'une IA.</li>
+                            <li>Polices sous licence SIL Open Font License : Atkinson Hyperlegible (Braille Institute) et Caprasimo (The Caprasimo Project Authors).</li>
+                        </ul>
+                    </section>
+            </article>
+        </main>
+    </div>
+</body>
+</html>

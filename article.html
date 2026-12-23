@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Article, Noah Guillot</title>
+    <meta name="description" content="Études de cas, fiches techniques et veille de Noah Guillot, étudiant en BTS SIO SLAM à Toulouse.">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="polices/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="polices/atkinson-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <script src="commun.js"></script>
+    <script src="musique.js" defer></script>
+    <script src="lecteur.js" defer></script>
+    <script src="articles.js" defer></script>
+    <script src="article.js" defer></script>
+</head>
+<body class="page-article">
+    <a class="lien-evitement" href="#texte">Aller au texte</a>
+
+    <header class="entete">
+        <a class="marque" href="index.html">Noah Guillot</a>
+        <div class="lecteur" role="group" aria-label="Lecteur de musique">
+            <button type="button" class="lecteur-bouton" id="lecteur-bouton" aria-label="Lancer la musique"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path class="icone-lecture" d="M5 3h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1H9v1H7v1H5z"/><path class="icone-arret" d="M4 4h8v8H4z"/></svg></button>
+            <a class="lecteur-titre" href="index.html#studio"><strong id="lecteur-titre">Samedi soir</strong><small id="lecteur-detail">Disco, 112 bpm</small></a>
+            <canvas id="lecteur-niveaux" width="41" height="29" aria-hidden="true"></canvas>
+            <input type="range" id="lecteur-volume" min="0" max="1" step="0.05" value="0.6" aria-label="Volume">
+        </div>
+        <a class="touche touche-cv" href="CV_GuillotNoah.pdf" download>Télécharger le CV</a>
+    </header>
+
+    <nav class="objets" aria-label="Navigation principale">
+        <a class="vers-accueil" href="index.html"><svg width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-2v6h-4v-4H7v4H3V9H1V8h1V7h1V6h1V5h1V4h1V3h1z"/></svg><span>Accueil</span></a>
+        <a href="index.html#projets"><span class="pochette" data-motif="rayons"><img src="images/objet-bac.webp" width="606" height="570" alt=""></span><span class="etiquette"><strong>Projets</strong></span></a>
+        <a href="index.html#articles" aria-current="true"><span class="pochette" data-motif="ecailles"><img src="images/objet-magazines.webp" width="678" height="456" alt=""></span><span class="etiquette"><strong>Articles</strong></span></a>
+        <a href="index.html#competences"><span class="pochette" data-motif="blocs"><img src="images/objet-mixage.webp" width="756" height="540" alt=""></span><span class="etiquette"><strong>Compétences</strong></span></a>
+        <a href="index.html#parcours"><span class="pochette" data-motif="route"><img src="images/objet-cassette.webp" width="588" height="612" alt=""></span><span class="etiquette"><strong>Parcours</strong></span></a>
+        <a href="index.html#studio"><span class="pochette" data-motif="cible"><img src="images/objet-platine.webp" width="864" height="540" alt=""></span><span class="etiquette"><strong>Studio</strong></span></a>
+        <a href="index.html#contact"><span class="pochette" data-motif="points"><img src="images/objet-micro.webp" width="414" height="438" alt=""></span><span class="etiquette"><strong>Contact</strong></span></a>
+    </nav>
+
+    <noscript><p class="sans-js">Les articles ont besoin de JavaScript pour s'afficher.</p></noscript>
+    <!-- Affiché une fois le texte en place, pour que rien ne bouge à l'écran -->
+    <div class="lecture" id="lecture" hidden>
+        <main class="feuille">
+            <p class="feuille-meta" id="meta"></p>
+            <h1 id="titre"></h1>
+            <p class="chapo" id="chapo"></p>
+            <div class="article-image" id="image" hidden><img alt=""></div>
+
+            <section class="bref" id="bref" aria-labelledby="titre-bref">
+                <h2 id="titre-bref">En bref</h2>
+                <div id="bref-contenu"></div>
+                <p class="bref-pied" id="bref-pied"></p>
+            </section>
+
+            <article class="article-texte" id="texte"></article>
+
+        </main>
+
+        <details class="panneau-lecture" id="panneau-lecture" open>
+            <summary>Sommaire et confort de lecture</summary>
+            <div>
+                <p class="avancement"><strong id="avancement-reste"></strong><span id="avancement-part"></span></p>
+                <div class="avancement-barre"><div id="avancement-barre"></div></div>
+            </div>
+            <nav class="sommaire" aria-label="Sommaire de l'article">
+                <h2>Dans cet article</h2>
+                <ol id="sommaire"></ol>
+            </nav>
+            <div class="confort">
+                <h2>Fond</h2>
+                <div class="segments" role="group" aria-label="Fond de la page">
+                    <button type="button" data-fond="studio">Studio</button>
+                    <button type="button" data-fond="clair">Clair</button>
+                    <button type="button" data-fond="sombre">Sombre</button>
+                </div>
+                <h2>Taille du texte</h2>
+                <div class="segments">
+                    <button type="button" data-taille="-1" aria-label="Réduire le texte">A−</button>
+                    <output id="taille">100 %</output>
+                    <button type="button" data-taille="1" aria-label="Agrandir le texte">A+</button>
+                </div>
+            </div>
+            <div class="confort">
+                <button type="button" id="concentrer">Lecture concentrée</button>
+            </div>
+        </details>
+
+        <nav class="ensuite" id="ensuite" aria-labelledby="titre-ensuite">
+            <h2 id="titre-ensuite">À lire ensuite</h2>
+            <div class="a-lire-liste" id="ensuite-liste"></div>
+            <p class="mentions"><a href="index.html#articles">Tous les articles</a><a href="mentions.html">Mentions légales</a></p>
+        </nav>
+    </div>
+
+    <button type="button" class="touche quitter-concentration" id="quitter">Quitter la lecture concentrée</button>
+
+</body>
+</html>
