@@ -29,7 +29,7 @@ const ARTICLES = {
             "La solution": "Un disquaire où chaque instrument se joue, et une table de seize pas pour composer sa boucle.",
             "Le résultat": "Une boucle qui reste sur le site, et qui se partage par un lien court.",
         },
-        fait: "Fait avec JavaScript, Web Audio et Canvas, et l'aide d'une IA.",
+        fait: "Fait avec JavaScript, Web Audio et Canvas.",
         lien: { texte: "Ouvrir le studio", url: "index.html#studio" },
         contenu: `
 ## Pourquoi changer
@@ -73,10 +73,6 @@ Une adresse peut être modifiée par n'importe qui. Le code vérifie donc sa for
 ## Le lien avec ma veille
 
 Ma veille technologique porte sur l'Algorave, ces concerts où la musique est programmée en direct devant le public. Ce studio en est une version simplifiée : on ne tape pas de code, mais on modifie un programme pendant qu'il joue, et il ne doit jamais s'arrêter.
-
-## Avec l'aide d'une IA
-
-J'ai réalisé ce site avec Claude, l'IA d'Anthropic. J'ai choisi l'idée, l'univers et le rôle de chaque page, puis j'ai testé chaque version et demandé les corrections. Une grande partie du code et des dessins vient de Claude, à partir de mes demandes.
 `,
     },
 
