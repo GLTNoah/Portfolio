@@ -103,7 +103,7 @@ function ligneLibre(a, b) {
 ========================================= */
 
 const perso = { x: 104, y: 104, etapes: [], etat: 'repos', objet: null, regard: -1, dos: false, arrivee: null, vinyle: null, mission: null };
-const sansAnimation = matchMedia('(prefers-reduced-motion: reduce)');
+const sansAnimation = matchMedia('(prefers-reduced-motion: reduce)'), tactile = matchMedia('(pointer: coarse)');
 
 function marcherVers(point, arrivee = null) {
     const cible = libre(point.x, point.y) ? point : plusProcheLibre(point.x, point.y);
@@ -228,7 +228,7 @@ const phrase = (texte) => texte[0].toUpperCase() + texte.slice(1);
 function dire(t) {
     if (t < messageJusqua) return;
     const groupe = jouent(), complet = groupe.length === INSTRUMENTS.length;
-    let texte = 'Cliquez sur un instrument, le personnage va en jouer.';
+    let texte = `${tactile.matches ? 'Touchez' : 'Cliquez sur'} un instrument, le personnage va en jouer.`;
     if (survol?.disque) texte = complet ? `${survol.nom} : changer de vinyle` : `Platine bloquée : ${groupe.length} instrument${groupe.length > 1 ? 's' : ''} sur 4`;
     else if (survol) texte = `${survol.nom} : en jouer`;
     else if (complet) texte = `Tout le groupe joue « ${Musique.disque().nom} »${perso.objet?.joue ? `, et il improvise ${perso.objet.joue}` : ''}.`;
