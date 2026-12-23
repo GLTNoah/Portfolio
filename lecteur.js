@@ -1,23 +1,18 @@
 /* =========================================
    LE LECTEUR DE L'EN-TÊTE
    Lecture, volume et niveaux, sur toutes les pages.
-   Il retrouve aussi le dernier morceau, ou celui d'un lien partagé.
+   Il retrouve aussi le dernier morceau.
 ========================================= */
 
-const Lecteur = (() => {
+(() => {
 
 const bouton = document.getElementById('lecteur-bouton');
 const volume = document.getElementById('lecteur-volume');
 const ecran = document.getElementById('lecteur-niveaux');
 
-/* ---------- LE MORCEAU À CHARGER ---------- */
+/* ---------- CE QU'IL RETROUVE : LE MORCEAU ET LE VOLUME ---------- */
 
-// Un lien partagé passe avant le morceau gardé ici. L'adresse est ensuite nettoyée :
-// recharger la page ne doit pas effacer les changements faits depuis.
-const partage = Musique.decoder(new URLSearchParams(location.search).get('morceau'));
-if (partage) history.replaceState(null, '', location.pathname + location.hash);
-else Musique.decoder(memoire.lire('morceau'));
-
+Musique.decoder(memoire.lire('morceau'));
 const garde = parseFloat(memoire.lire('volume'));
 Musique.reglerVolume(Number.isFinite(garde) ? garde : 0.4);
 volume.value = Musique.volume();
@@ -78,6 +73,4 @@ Musique.quandChange(() => {
         requestAnimationFrame(boucler);
     }
 });
-
-return { partage };
 })();

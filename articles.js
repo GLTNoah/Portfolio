@@ -27,7 +27,7 @@ const ARTICLES = {
         bref: {
             "Le problème": "Mon premier portfolio parlait de jeux vidéo. Je les aime toujours autant, mais il manquait mon autre passion : la musique, et surtout les vinyles.",
             "La solution": "Un disquaire où chaque instrument se joue, et une table de seize pas pour composer sa boucle.",
-            "Le résultat": "Une boucle qui reste sur le site, et qui se partage par un lien court.",
+            "Le résultat": "Une boucle que l'on retrouve à sa prochaine visite, sans rien envoyer sur un serveur.",
         },
         fait: "Fait avec JavaScript, Web Audio et Canvas.",
         lien: { texte: "Ouvrir le studio", url: "index.html#studio" },
@@ -64,11 +64,11 @@ Même si le minuteur arrive en retard, les notes sont déjà prêtes. L'image fa
 
 Une case ne demande pas quelle note jouer, seulement quand la jouer. Chaque disque contient quatre accords et une gamme de cinq notes choisies pour bien sonner ensemble. On peut donc remplir la grille au hasard : le résultat reste musical.
 
-## Partager sans base de données
+## Retenir un morceau sans base de données
 
-Une ligne de seize cases, pleines ou vides, c'est un nombre de seize bits. Un morceau entier tient ainsi dans une quarantaine de caractères, placés dans l'adresse du lien. Rien n'est envoyé ni stocké sur un serveur.
+Une ligne de seize cases, pleines ou vides, c'est un nombre de seize bits. Un morceau entier tient ainsi dans une quarantaine de caractères, que le navigateur garde pour la prochaine visite. Rien n'est envoyé ni stocké sur un serveur.
 
-Une adresse peut être modifiée par n'importe qui. Le code vérifie donc sa forme avant de la lire, et ignore tout ce qui ne ressemble pas à un morceau.
+Ce texte peut être abîmé ou modifié. Le code vérifie donc sa forme avant de le lire, et ignore tout ce qui ne ressemble pas à un morceau.
 
 ## Le lien avec ma veille
 

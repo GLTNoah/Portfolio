@@ -118,7 +118,7 @@ const pistesDe = (nom) => PISTES.filter((p) => p.instrument === nom);
 charger(0);
 toutActiver();
 
-/* ---------- Un morceau tient dans une courte adresse ----------
+/* ---------- Un morceau tient dans une courte ligne de texte ----------
    0-112-1111-1010-... : le disque, le tempo, seize pas par piste, les pistes actives */
 
 const FORME = /^[0-3]-\d{2,3}(-[0-9a-f]{4}){6}-[0-9a-f]{2}$/;
@@ -130,7 +130,7 @@ function encoder() {
     return [morceau.disque, morceau.tempo, ...pas, actives].join('-');
 }
 
-// Ce code vient d'une adresse : n'importe qui peut l'écrire. On vérifie sa forme avant de s'en servir.
+// Ce texte vient de la mémoire du navigateur : il peut être abîmé. On vérifie sa forme avant de s'en servir.
 function decoder(code) {
     if (!FORME.test(code ?? '')) return false;
     const [disque, tempo, ...reste] = code.split('-');

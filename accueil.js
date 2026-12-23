@@ -177,7 +177,9 @@ $('studio-lecture').addEventListener('click', Musique.basculer);
 $('studio-notes').addEventListener('click', Musique.effacerOuRemettre);
 $('studio-tempo').addEventListener('input', (e) => Musique.reglerTempo(Number(e.target.value)));
 
-/* ---------- PARTAGER ---------- */
+/* =========================================
+   CONTACT
+========================================= */
 
 // Le bouton dit ce qui s'est passé, puis reprend son texte
 function confirmer(bouton, texte) {
@@ -194,16 +196,6 @@ async function copier(bouton, texte, reussite) {
         confirmer(bouton, 'Copie impossible');
     }
 }
-
-$('studio-lien').addEventListener('click', (e) => {
-    copier(e.currentTarget, `${location.origin}${location.pathname}?morceau=${Musique.encoder()}#studio`, 'Lien copié');
-});
-
-if (Lecteur.partage) $('studio-intro').textContent = 'On vous a envoyé un morceau. Lancez la lecture, puis changez ce que vous voulez.';
-
-/* =========================================
-   CONTACT
-========================================= */
 
 $('copier-mail').addEventListener('click', (e) => copier(e.currentTarget, 'nhguillot@gmail.com', 'Copié'));
 

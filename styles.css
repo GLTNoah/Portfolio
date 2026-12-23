@@ -1566,7 +1566,7 @@ a.fiche-image:hover img { transform: scale(1.05); }
     .console-pied { grid-area: outils; flex-direction: column; }
     .bouton-texte { min-height: 28px; }
     .sequenceur { grid-area: cases; min-height: 0; margin: 0; padding: 4px; }
-    .piste { grid-template: minmax(0, 1fr) / 92px minmax(0, 1fr); gap: 4px; }
+    .piste { grid-template: minmax(0, 1fr) / 98px minmax(0, 1fr); gap: 4px; }
     .piste-nom { justify-self: stretch; padding: 0; font-size: 13px; }
 
     .contact { grid-template: 1fr 1fr / minmax(0, 0.85fr) minmax(0, 1fr); align-content: stretch; gap: 8px 18px; }
