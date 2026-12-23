@@ -143,7 +143,7 @@ const disques = Musique.DISQUES.map((disque, numero) => {
 Musique.quandChange(() => {
     const { morceau } = Musique, joue = Musique.enCours();
     lignes.forEach(({ id, ligne, nom, boutons }) => {
-        const active = !morceau.actives.size || morceau.actives.has(id);
+        const active = morceau.actives.has(id);
         ligne.classList.toggle('coupee', !active);
         nom.setAttribute('aria-pressed', active);
         boutons.forEach((b, n) => b.setAttribute('aria-pressed', morceau.pistes[id][n]));
@@ -152,12 +152,13 @@ Musique.quandChange(() => {
     $('studio-lecture').textContent = joue ? 'Arrêter' : 'Lecture';
     $('studio-tempo').value = morceau.tempo;
     $('studio-tempo-valeur').textContent = `${morceau.tempo} bpm`;
-    $('etat-studio').textContent = joue ? 'En lecture' : 'À vous de jouer';
+    $('etat-studio').textContent = joue ? 'Ouvrir le mixeur' : 'À vous de jouer';
+    $('studio-notes').textContent = Musique.grilleVide() ? 'Remettre les notes' : 'Effacer les notes';
     suivreTete();
 });
 
 $('studio-lecture').addEventListener('click', Musique.basculer);
-$('studio-vider').addEventListener('click', Musique.vider);
+$('studio-notes').addEventListener('click', Musique.effacerOuRemettre);
 $('studio-tempo').addEventListener('input', (e) => Musique.reglerTempo(Number(e.target.value)));
 
 /* ---------- PARTAGER ---------- */

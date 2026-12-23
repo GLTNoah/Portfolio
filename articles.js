@@ -390,9 +390,6 @@ Cette pratique pousse à reconsidérer la solidité et la résilience des systè
     },
 };
 
-// Temps de lecture : environ 220 mots par minute
-const tempsLecture = (article) => Math.max(1, Math.round(article.contenu.split(/\s+/).length / 220));
-
 const PLURIELS = { 'Étude de cas': 'Études de cas', 'Fiche technique': 'Fiches techniques' };
 
 // Largeur et hauteur de chaque image : la page garde sa place avant même de l'avoir reçue
@@ -428,7 +425,7 @@ function carteArticle(id, compacte) {
     }
     cadre.append(image);
     const texte = creer('span', '', 'fiche-texte');
-    texte.append(creer('small', compacte ? article.type : `${article.type}, ${tempsLecture(article)}\u00a0min`), creer(compacte ? 'strong' : 'h2', article.titre));
+    texte.append(creer('small', article.type), creer(compacte ? 'strong' : 'h2', article.titre));
     if (!compacte) texte.append(creer('span', article.chapo, 'fiche-chapo'));
     lien.append(cadre, texte);
     return lien;

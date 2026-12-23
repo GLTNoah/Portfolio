@@ -105,10 +105,18 @@ const lireMotif = (texte) => [...texte].map((signe) => signe === 'x');
 function charger(numero) {
     morceau.disque = numero;
     morceau.tempo = DISQUES[numero].tempo;
-    PISTES.forEach(({ id }) => { morceau.pistes[id] = lireMotif(DISQUES[numero].motif[id]); });
+    remettreNotes();
 }
+// Les notes écrites sur le disque, pour toutes les pistes ou seulement certaines
+function remettreNotes(pistes = PISTES) {
+    pistes.forEach(({ id }) => { morceau.pistes[id] = lireMotif(DISQUES[morceau.disque].motif[id]); });
+}
+const toutActiver = () => PISTES.forEach(({ id }) => morceau.actives.add(id));
+const aDesNotes = ({ id }) => morceau.pistes[id].some(Boolean);
+const pistesDe = (nom) => PISTES.filter((p) => p.instrument === nom);
+
 charger(0);
-// Aucune piste choisie au départ : la lecture les prend alors toutes
+toutActiver();
 
 /* ---------- Un morceau tient dans une courte adresse ----------
    0-112-1111-1010-... : le disque, le tempo, seize pas par piste, les pistes actives */
@@ -135,6 +143,7 @@ function decoder(code) {
         if (actives & (1 << n)) morceau.actives.add(id);
         else morceau.actives.delete(id);
     });
+    if (!morceau.actives.size) toutActiver();
     return true;
 }
 const borner = (tempo) => Math.min(170, Math.max(60, Math.round(tempo) || 100));
@@ -405,7 +414,7 @@ function jouerPas(ctx, table, pas, mesure, t) {
     PISTES.forEach(({ id }) => {
         if (morceau.actives.has(id) && morceau.pistes[id][pas]) VOIX[id](ctx, table.pistes[id], instant, disque, pas, mesure);
     });
-    return enDirect ? JEU[enDirect](ctx, table, instant, disque, pas, mesure) : false;
+    return enDirect && instrumentActif(enDirect) ? JEU[enDirect](ctx, table, instant, disque, pas, mesure) : false;
 }
 
 /* =========================================
@@ -450,7 +459,7 @@ function preparer() {
 function lancer() {
     if (minuterie) return;
     ouvrir();
-    if (!morceau.actives.size) PISTES.forEach(({ id }) => morceau.actives.add(id));
+    if (!morceau.actives.size) toutActiver();
     pas = 0;
     mesure = 0;
     prochain = ctx.currentTime + 0.06;
@@ -534,19 +543,26 @@ function niveaux(nombre) {
 ========================================= */
 
 const enCours = () => minuterie !== null;
-const instrumentActif = (nom) => PISTES.some((p) => p.instrument === nom && morceau.actives.has(p.id));
+const instrumentActif = (nom) => pistesDe(nom).some(({ id }) => morceau.actives.has(id));
+// Est-ce qu'on l'entend ? Une piste active mais sans notes ne fait aucun bruit
+const instrumentEntendu = (nom) => enCours() && instrumentActif(nom)
+    && (enDirect === nom || pistesDe(nom).some((p) => morceau.actives.has(p.id) && aDesNotes(p)));
 
-// Le personnage prend un instrument : il rejoint la musique en cours, sans rien couper ni relancer
+/* Le personnage prend un instrument.
+   La musique joue : il la rejoint, sans rien couper ni relancer. Tout est arrêté : il commence seul.
+   Si ses notes ont été effacées, il reprend celles du disque : un instrument choisi joue toujours. */
 function jouerEnDirect(nom) {
+    const pistes = pistesDe(nom);
     enDirect = nom;
-    PISTES.filter((p) => p.instrument === nom).forEach(({ id }) => morceau.actives.add(id));
+    if (!enCours()) morceau.actives.clear();
+    pistes.forEach(({ id }) => morceau.actives.add(id));
+    if (!pistes.some(aDesNotes)) remettreNotes(pistes);
     if (enCours()) prevenir();
     else lancer();
 }
 function finirDirect() { enDirect = null; }
 
 function basculerPiste(id) {
-    if (!morceau.actives.size) PISTES.forEach((p) => morceau.actives.add(p.id));
     if (morceau.actives.has(id)) morceau.actives.delete(id);
     else morceau.actives.add(id);
     if (!morceau.actives.size) arreter();
@@ -555,7 +571,7 @@ function basculerPiste(id) {
 
 function basculerPas(id, n) {
     const plein = (morceau.pistes[id][n] = !morceau.pistes[id][n]);
-    if (plein && morceau.actives.size) morceau.actives.add(id);
+    if (plein) morceau.actives.add(id);
     // À l'arrêt, on fait entendre la note que l'on vient de poser
     if (plein && !enCours()) {
         ouvrir();
@@ -579,8 +595,16 @@ function reglerTempo(tempo) {
     prevenir();
 }
 
-function vider() {
-    PISTES.forEach(({ id }) => morceau.pistes[id].fill(false));
+// Une grille vide pour composer soi-même, ou le retour aux notes du disque
+const grilleVide = () => !PISTES.some(aDesNotes);
+function effacerOuRemettre() {
+    if (grilleVide()) {
+        remettreNotes();
+        toutActiver();
+    } else {
+        PISTES.forEach(({ id }) => morceau.pistes[id].fill(false));
+        finirDirect();
+    }
     prevenir();
 }
 
@@ -590,8 +614,8 @@ return {
     disque: () => DISQUES[morceau.disque],
     enCours, lancer, arreter,
     basculer: () => (enCours() ? arreter() : lancer()),
-    reveiller: ouvrir, jouerEnDirect, finirDirect, basculerPiste, basculerPas, instrumentActif,
-    choisirDisque, reglerTempo, reglerVolume, vider,
+    reveiller: ouvrir, jouerEnDirect, finirDirect, basculerPiste, basculerPas, instrumentEntendu,
+    choisirDisque, reglerTempo, reglerVolume, toutActiver, grilleVide, effacerOuRemettre,
     volume: () => niveau,
     encoder, decoder,
     suivre, eclat, niveaux,

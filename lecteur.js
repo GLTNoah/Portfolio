@@ -48,6 +48,14 @@ function boucler(t) {
 }
 dessiner();
 
+/* ---------- LA POCHETTE DU STUDIO ----------
+   Quand la musique joue, des notes et des ondes montrent où se trouve le mixeur. Tout le mouvement est dans styles.css. */
+
+const etincelles = creer('span', '', 'etincelles');
+etincelles.setAttribute('aria-hidden', 'true');
+etincelles.append(...Array.from({ length: 14 }, () => creer('i')));
+document.querySelector('.objets a[href$="#studio"]')?.append(etincelles);
+
 /* ---------- LES COMMANDES ---------- */
 
 bouton.addEventListener('click', Musique.basculer);
@@ -59,6 +67,7 @@ volume.addEventListener('input', () => {
 Musique.quandChange(() => {
     const joue = Musique.enCours(), { nom, style } = Musique.disque();
     racine.classList.toggle('en-lecture', joue);
+    racine.style.setProperty('--temps', `${60 / Musique.morceau.tempo}s`);      // la durée d'un temps, pour les animations
     bouton.setAttribute('aria-label', joue ? 'Arrêter la musique' : 'Lancer la musique');
     bouton.title = joue ? 'Arrêter la musique' : 'Lancer la musique';
     document.getElementById('lecteur-titre').textContent = nom;

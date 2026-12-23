@@ -147,7 +147,7 @@ function avancer(dt) {
 // Rien ne change au moment du clic : tout se passe quand le personnage arrive
 function toucher(o) {
     Musique.reveiller();                        // le navigateur n'autorise le son qu'après un clic
-    if (perso.objet === o) return o.disque ? changerDisque() : undefined;
+    if (perso.objet === o) return o.disque ? changerDisque() : Musique.jouerEnDirect(o.id);
     message(o.disque ? 'Il va changer de disque.' : o.vers, 6000);
     marcherVers({ x: o.place[0], y: o.place[1] }, () => {
         perso.objet = o;
@@ -161,7 +161,11 @@ function toucher(o) {
 
 function changerDisque() {
     Musique.choisirDisque((Musique.morceau.disque + 1) % Musique.DISQUES.length);
-    if (!Musique.enCours()) Musique.lancer();
+    // Tout était arrêté : on pose le disque, tout le groupe joue
+    if (!Musique.enCours()) {
+        Musique.toutActiver();
+        Musique.lancer();
+    }
     const { nom, style, tempo } = Musique.disque();
     message(`Disque suivant : ${nom}. ${style}, ${tempo} battements par minute.`, 5000);
 }
@@ -185,7 +189,7 @@ const liste = (mots) => (mots.length > 1 ? `${mots.slice(0, -1).join(', ')} et $
 const phrase = (texte) => texte[0].toUpperCase() + texte.slice(1);
 function dire(t) {
     if (t < messageJusqua) return;
-    const jouent = INSTRUMENTS.filter((o) => Musique.enCours() && Musique.instrumentActif(o.id));
+    const jouent = INSTRUMENTS.filter((o) => Musique.instrumentEntendu(o.id));
     let texte = 'Cliquez sur un instrument, le personnage va en jouer.';
     if (survol?.disque) texte = `${survol.nom} : changer de disque`;
     else if (survol) texte = `${survol.nom} : en jouer`;
@@ -201,14 +205,14 @@ function choisirPose(t, pas) {
     const o = perso.objet, temps = pas < 0 ? 0 : Math.floor(pas / 2) % 2;
     const anime = pas >= 0 && !sansAnimation.matches;
     if (o?.disque) return `clavier${anime ? temps : 0}`;
-    if (o && Musique.instrumentActif(o.id) && Musique.enCours()) return `${o.id}${anime ? temps : 0}`;
+    if (o && Musique.instrumentEntendu(o.id)) return `${o.id}${anime ? temps : 0}`;
     if (perso.dos) return 'dos';
     if (anime) return `ecoute${Math.floor(pas / 4) % 2}`;
     return !sansAnimation.matches && t % 3600 < 140 ? 'cligne' : 'face';
 }
 
 // Ce qu'il tient en main n'est plus sur son support
-const enMain = () => (perso.etat !== 'marche' && Musique.enCours() && perso.objet && Musique.instrumentActif(perso.objet.id) ? perso.objet.id : null);
+const enMain = () => (perso.etat !== 'marche' && perso.objet && Musique.instrumentEntendu(perso.objet.id) ? perso.objet.id : null);
 
 /* ---------- Ce qui bouge avec la musique ---------- */
 

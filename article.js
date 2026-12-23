@@ -101,7 +101,7 @@ function afficherBref(article) {
 
 /* ---------- SOMMAIRE ET AVANCEMENT ---------- */
 
-function construireSommaire(minutes) {
+function construireSommaire() {
     const titres = [...$('texte').querySelectorAll('h2')];
     const liens = titres.map((titre, i) => {
         const lien = creer('a'), ligne = creer('li');
@@ -116,10 +116,8 @@ function construireSommaire(minutes) {
         const zone = $('texte').getBoundingClientRect();
         const depart = innerHeight * 0.7;
         const lu = Math.min(1, Math.max(0, (depart - zone.top) / (depart + zone.height - innerHeight)));
-        const reste = Math.ceil(minutes * (1 - lu));
         $('avancement-barre').style.width = `${lu * 100}%`;
         $('avancement-part').textContent = `${Math.round(lu * 100)} %`;
-        $('avancement-reste').textContent = lu === 0 ? `${minutes} min de lecture` : reste ? `Encore ${reste} min` : 'Lecture terminée';
 
         let actif = lu ? 0 : -1;
         titres.forEach((titre, i) => { if (titre.getBoundingClientRect().top < innerHeight * 0.35) actif = i; });
@@ -152,9 +150,8 @@ proposerSuite(identifiant);
 
 if (existe) {
     const article = ARTICLES[identifiant];
-    const minutes = tempsLecture(article);
     document.title = `${article.titre}, Noah Guillot`;
-    $('meta').textContent = `${article.type}, ${minutes} min de lecture`;
+    $('meta').textContent = article.type;
     $('titre').textContent = article.titre;
     $('chapo').textContent = article.chapo;
     document.querySelector('meta[name="description"]').content = article.chapo;
@@ -168,7 +165,7 @@ if (existe) {
     $('image').hidden = false;
     rendre(article.contenu, $('texte'));
     afficherBref(article);
-    construireSommaire(minutes);
+    construireSommaire();
 } else {
     document.title = 'Article introuvable, Noah Guillot';
     $('titre').textContent = 'Article introuvable';
