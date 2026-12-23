@@ -423,7 +423,7 @@ function jouerPas(ctx, table, pas, mesure, t) {
    à l'heure de la carte son, qui est exacte.
 ========================================= */
 
-let ctx = null, table = null, volume = null, analyse = null, niveau = 0.7;
+let ctx = null, table = null, volume = null, analyse = null, niveau = 0.4;
 let minuterie = null, pas = 0, mesure = 0, prochain = 0, craquement = null;
 const attente = [];                       // les pas préparés, pour que l'image suive le son
 const etat = { pas: -1, mesure: 0, coups: {} };
