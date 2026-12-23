@@ -52,7 +52,9 @@ $('a-lire').append(...['studio', 'veille', 'pomodoro'].map((id) => carteArticle(
 const TYPES = ['Tous', ...new Set(ids.map((id) => ARTICLES[id].type))];
 const filtres = TYPES.map((type) => {
     const nombre = type === 'Tous' ? ids.length : ids.filter((id) => ARTICLES[id].type === type).length;
-    const bouton = creerBouton([PLURIELS[type] ?? type, ' ', creer('span', nombre)], () => filtrer(type));
+    // « Fiches techniques » : sur téléphone, le premier mot suffit
+    const [mot, ...suite] = (PLURIELS[type] ?? type).split(/(?<=^Fiches) /);
+    const bouton = creerBouton([mot, ...suite.map((fin) => creer('span', ` ${fin}`, 'long')), ' ', creer('span', nombre, 'nombre')], () => filtrer(type));
     $('filtres').append(bouton);
     return bouton;
 });
@@ -62,7 +64,17 @@ $('liste-articles').append(...cartes);
 function filtrer(type) {
     filtres.forEach((bouton, i) => bouton.setAttribute('aria-pressed', TYPES[i] === type));
     cartes.forEach((carte, i) => { carte.hidden = type !== 'Tous' && ARTICLES[ids[i]].type !== type; });
+    revenirAuDebut();
 }
+
+/* ---------- FEUILLETER, SUR TÉLÉPHONE ---------- */
+
+const rubrique = (nom) => document.querySelector(`[data-vues="${nom}"]`);
+const dansLaTete = (nom) => (barre) => rubrique(nom).querySelector('h1').after(barre);
+feuilleter(rubrique('projets').querySelector('.faces'), '.fiche, .face-b > p', dansLaTete('projets'), 'les projets');
+feuilleter(rubrique('competences').querySelector('.competences'), '.fiche', dansLaTete('competences'), 'les compétences');
+document.querySelectorAll('.frise-piste').forEach((piste) => feuilleter(piste, 'li', (barre) => piste.before(barre), piste.previousElementSibling.textContent.toLowerCase()));
+const revenirAuDebut = feuilleter($('liste-articles'), '.fiche', dansLaTete('articles'), 'les articles');
 filtrer('Tous');
 
 /* =========================================

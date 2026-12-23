@@ -138,6 +138,7 @@ function construireSommaire() {
 function proposerSuite(actuel) {
     const ids = Object.keys(ARTICLES), depart = ids.indexOf(actuel);
     $('ensuite-liste').append(...[1, 2, 3].map((n) => carteArticle(ids[(depart + n) % ids.length], true)));
+    feuilleter($('ensuite-liste'), '.carte-lecture', (barre) => $('titre-ensuite').after(barre), 'à lire ensuite');
 }
 
 /* ---------- CHARGEMENT ---------- */
