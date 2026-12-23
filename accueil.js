@@ -30,8 +30,12 @@ function afficherVue(prendreFocus) {
     document.body.dataset.vue = nom;
     vues.forEach((vue) => { vue.hidden = !vue.dataset.vues.split(' ').includes(nom); });
     document.querySelectorAll('[data-seulement]').forEach((bloc) => { bloc.hidden = bloc.dataset.seulement !== nom; });
+    // La rubrique ouverte est enfoncée : appuyer une deuxième fois ramène à l'accueil
     document.querySelectorAll('[data-lien]').forEach((lien) => {
-        if (lien.dataset.lien === nom) lien.setAttribute('aria-current', 'page');
+        const ouverte = lien.dataset.lien === nom;
+        lien.href = ouverte ? '#accueil' : `#${lien.dataset.lien}`;
+        lien.title = ouverte ? "Revenir à l'accueil" : '';
+        if (ouverte) lien.setAttribute('aria-current', 'page');
         else lien.removeAttribute('aria-current');
     });
     suivreTete();
