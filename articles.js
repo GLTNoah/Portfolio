@@ -25,7 +25,7 @@ const ARTICLES = {
         chapo: "Une batterie, une basse, un clavier et une guitare, sans un seul fichier audio : comment le navigateur fabrique la musique de ce site.",
         image: { src: "images/studio.webp", alt: "Le studio du site : batterie, basse, clavier et guitare chez un disquaire, en pixel art" },
         bref: {
-            "Le problème": "Mon premier portfolio parlait de jeux vidéo. Ma vraie passion, c'est la musique, et surtout les vinyles.",
+            "Le problème": "Mon premier portfolio parlait de jeux vidéo. Je les aime toujours autant, mais il manquait mon autre passion : la musique, et surtout les vinyles.",
             "La solution": "Un disquaire où chaque instrument se joue, et une table de seize pas pour composer sa boucle.",
             "Le résultat": "Une boucle qui reste sur le site, et qui se partage par un lien court.",
         },
@@ -34,9 +34,9 @@ const ARTICLES = {
         contenu: `
 ## Pourquoi changer
 
-La pièce de mon premier portfolio servait de minuteur Pomodoro. Elle marchait, mais elle ne disait pas grand-chose de moi. J'ai gardé l'idée d'une pièce en pixel art où l'on clique sur les objets, et j'en ai changé l'usage : ici, on fait de la musique.
+La pièce de mon premier portfolio servait de minuteur Pomodoro. Elle marchait bien, mais elle ne parlait que de jeux vidéo. J'ai gardé l'idée d'une pièce en pixel art où l'on clique sur les objets, et j'en ai changé l'usage : ici, on fait de la musique.
 
-Le principe tient en une phrase. Un clic sur un instrument, et le personnage va en jouer : son jeu s'ajoute à la musique en cours, sans jamais la couper. La platine, elle, change de disque. La rubrique Studio montre ce qu'il y a derrière : six pistes, seize cases par piste, et une colonne allumée qui suit la musique.
+Le principe tient en une phrase. Un clic sur un instrument, et le personnage va en jouer : son jeu s'ajoute à la musique en cours, sans jamais la couper. Quand les quatre instruments jouent ensemble, la platine se débloque : il va choisir un vinyle dans les bacs et change de disque. La rubrique Studio montre ce qu'il y a derrière : six pistes, seize cases par piste, et une colonne allumée qui suit la musique.
 
 ## Fabriquer un son sans fichier
 
@@ -139,7 +139,7 @@ Ce projet résume bien ma façon d'apprendre : partir d'un exercice simple, puis
         fait: "Fait avec HTML, CSS et JavaScript.",
         lien: { texte: "Voir l'ancienne version", url: ANCIEN_SITE },
         contenu: `
-Cet article raconte mon premier portfolio, un hommage à Resident Evil. Je l'ai remplacé depuis par un site qui me ressemble plus, autour de la musique et des vinyles.
+Cet article raconte mon premier portfolio, un hommage à Resident Evil. Je l'ai remplacé depuis par un site autour de mon autre passion : la musique, et surtout les vinyles.
 
 ## Le point de départ : pourquoi ce projet ?
 

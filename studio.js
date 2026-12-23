@@ -1,6 +1,7 @@
 /* =========================================
    LE STUDIO
    Un clic sur un instrument : le personnage y va, puis ajoute son jeu à la musique en cours.
+   Quand les quatre instruments jouent, la platine se débloque et il peut changer de vinyle.
    Le décor vient de decor.js, le personnage de personnage.js, le son de musique.js.
 ========================================= */
 
@@ -101,7 +102,7 @@ function ligneLibre(a, b) {
    LE PERSONNAGE
 ========================================= */
 
-const perso = { x: 104, y: 104, etapes: [], etat: 'repos', objet: null, regard: -1, dos: false, arrivee: null };
+const perso = { x: 104, y: 104, etapes: [], etat: 'repos', objet: null, regard: -1, dos: false, arrivee: null, vinyle: null, mission: null };
 const sansAnimation = matchMedia('(prefers-reduced-motion: reduce)');
 
 function marcherVers(point, arrivee = null) {
@@ -110,6 +111,8 @@ function marcherVers(point, arrivee = null) {
     perso.etat = 'marche';
     perso.objet = null;
     perso.arrivee = arrivee;
+    perso.vinyle = null;            // le disque qu'il porte, s'il va en changer
+    perso.mission = null;
     Musique.finirDirect();
 }
 
@@ -147,27 +150,62 @@ function avancer(dt) {
 // Rien ne change au moment du clic : tout se passe quand le personnage arrive
 function toucher(o) {
     Musique.reveiller();                        // le navigateur n'autorise le son qu'après un clic
-    if (perso.objet === o) return o.disque ? changerDisque() : Musique.jouerEnDirect(o.id);
-    message(o.disque ? 'Il va changer de disque.' : o.vers, 6000);
+    if (o.disque) return changerDeVinyle(o);
+    if (perso.objet === o) return Musique.jouerEnDirect(o.id);
+    message(o.vers, 6000);
+    allerA(o, () => {
+        messageJusqua = 0;
+        Musique.jouerEnDirect(o.id);
+    });
+}
+function allerA(o, suite) {
     marcherVers({ x: o.place[0], y: o.place[1] }, () => {
         perso.objet = o;
         perso.dos = Boolean(o.dos);
         perso.regard = o.dos ? 1 : -1;
-        messageJusqua = 0;
-        if (o.disque) changerDisque();
-        else Musique.jouerEnDirect(o.id);
+        suite();
     });
 }
 
-function changerDisque() {
-    Musique.choisirDisque((Musique.morceau.disque + 1) % Musique.DISQUES.length);
-    // Tout était arrêté : on pose le disque, tout le groupe joue
-    if (!Musique.enCours()) {
-        Musique.toutActiver();
-        Musique.lancer();
+/* ---------- CHANGER DE VINYLE ----------
+   La platine est bloquée tant que les quatre instruments ne jouent pas.
+   Ensuite il choisit un vinyle dans les bacs, le porte jusqu'à la platine et le pose. */
+
+const PLATINE = OBJETS.find((o) => o.id === 'platine'), BACS = OBJETS.find((o) => o.id === 'bacs');
+const jouent = () => INSTRUMENTS.filter((o) => Musique.instrumentEntendu(o.id));
+const groupeComplet = () => jouent().length === INSTRUMENTS.length;
+const suivant = () => (Musique.morceau.disque + 1) % Musique.DISQUES.length;
+
+function changerDeVinyle(o) {
+    if (!groupeComplet()) {
+        const absents = INSTRUMENTS.filter((i) => !Musique.instrumentEntendu(i.id));
+        message(absents.length === INSTRUMENTS.length ? 'Faites jouer les quatre instruments pour débloquer la platine.' : `Il manque ${liste(absents.map((i) => i.article))} pour débloquer la platine.`, 4000);
+        cadenas = { objet: o, jusqua: performance.now() + 2500 };
+        return;
     }
-    const { nom, style, tempo } = Musique.disque();
-    message(`Disque suivant : ${nom}. ${style}, ${tempo} battements par minute.`, 5000);
+    if (perso.mission) return;                  // il est déjà en route
+    const numero = suivant(), mission = {};
+    // Un clic ailleurs annule la suite : il ne pose que le vinyle de la mission en cours
+    const siEncore = (suite) => () => { if (perso.mission === mission) suite(); };
+    const poser = siEncore(() => {
+        perso.mission = null;
+        Musique.choisirDisque(numero);
+        const { nom, style, tempo } = Musique.disque();
+        message(`Nouveau disque : ${nom}. ${style}, ${tempo} battements par minute.`, 5000);
+        feter();
+    });
+    const porter = siEncore(() => {
+        message(`Il va poser « ${Musique.DISQUES[numero].nom} » sur la platine.`, 6000);
+        allerA(PLATINE, () => {
+            perso.vinyle = null;
+            envoler({ de: mains(), vers: PLATEAU, duree: 420, vinyle: numero, fin: poser });
+        });
+        perso.vinyle = numero;
+        perso.mission = mission;
+    });
+    message('Il choisit un vinyle dans les bacs.', 6000);
+    allerA(BACS, () => envoler({ de: SORTIE_BAC, vers: mains(), duree: 400, vinyle: numero, fin: porter }));
+    perso.mission = mission;
 }
 
 /* =========================================
@@ -189,12 +227,12 @@ const liste = (mots) => (mots.length > 1 ? `${mots.slice(0, -1).join(', ')} et $
 const phrase = (texte) => texte[0].toUpperCase() + texte.slice(1);
 function dire(t) {
     if (t < messageJusqua) return;
-    const jouent = INSTRUMENTS.filter((o) => Musique.instrumentEntendu(o.id));
+    const groupe = jouent(), complet = groupe.length === INSTRUMENTS.length;
     let texte = 'Cliquez sur un instrument, le personnage va en jouer.';
-    if (survol?.disque) texte = `${survol.nom} : changer de disque`;
+    if (survol?.disque) texte = complet ? `${survol.nom} : changer de vinyle` : `Platine bloquée : ${groupe.length} instrument${groupe.length > 1 ? 's' : ''} sur 4`;
     else if (survol) texte = `${survol.nom} : en jouer`;
-    else if (jouent.length === INSTRUMENTS.length) texte = `Tout le groupe joue « ${Musique.disque().nom} »${perso.objet?.joue ? `, et il improvise ${perso.objet.joue}` : ''}.`;
-    else if (jouent.length) texte = `${phrase(liste(jouent.map((o) => o.article)))} ${jouent.length > 1 ? 'jouent' : 'joue'}. Ajoutez un autre instrument.`;
+    else if (complet) texte = `Tout le groupe joue « ${Musique.disque().nom} »${perso.objet?.joue ? `, et il improvise ${perso.objet.joue}` : ''}.`;
+    else if (groupe.length) texte = `${phrase(liste(groupe.map((o) => o.article)))} ${groupe.length > 1 ? 'jouent' : 'joue'}. Ajoutez un autre instrument.`;
     if (info.textContent !== texte) info.textContent = texte;
 }
 
@@ -238,7 +276,8 @@ function lancerNotes(t, coups) {
 function dessinerNotes(t) {
     for (let i = notes.length - 1; i >= 0; i--) {
         const n = notes[i], age = (t - n.t) / 1300;
-        if (age >= 1 || age < 0) { notes.splice(i, 1); continue; }
+        if (age >= 1) { notes.splice(i, 1); continue; }
+        if (age < 0) continue;
         const x = Math.round(n.x + Math.sin(age * 7 + n.x) * 2), y = Math.round(n.y - age * 26);
         ctx.globalAlpha = Math.min(1, (1 - age) * 1.8);
         // Une croche : une tête, une hampe, un crochet
@@ -247,6 +286,101 @@ function dessinerNotes(t) {
         pixel([x + 3, y + 1], n.couleur);
         ctx.globalAlpha = 1;
     }
+}
+
+/* ---------- Le groupe est au complet, le vinyle change ---------- */
+
+const PLATEAU = P(41.6, 10, 17.6);              // le centre du disque sur la platine
+const SORTIE_BAC = P(132, 10, 29);              // là où le prochain vinyle sort des bacs
+const ETIQUETTES = ['#e8452e', '#35a79c', '#f2b33d', '#b05a8c'];        // une couleur par disque
+const enVol = [], ondes = [];
+let cadenas = null, debloquee = false;
+const mains = () => { const [x, y] = P(perso.x, perso.y); return [x, y - 41]; };
+
+// Quelque chose part d'un point, passe au-dessus de la pièce et arrive à un autre
+function envoler({ fin, ...vol }) {
+    if (sansAnimation.matches) return fin?.();
+    enVol.push({ t: performance.now(), retard: 0, fin, ...vol });
+}
+function feter() {
+    if (sansAnimation.matches) return;
+    const t = performance.now();
+    ondes.push(t, t + 170, t + 340);
+    INSTRUMENTS.forEach(({ couleur }, i) => [0, 1].forEach((n) => notes.push({ x: PLATEAU[0] - 16 + i * 9 + n * 4, y: PLATEAU[1] - 2 - n * 5, t: t + n * 180 + i * 60, couleur })));
+}
+
+// Au moment où le quatrième instrument démarre, chacun envoie une note vers la platine
+function surveillerGroupe() {
+    const complet = groupeComplet();
+    if (complet && !debloquee) {
+        if (!perso.mission) message('Le groupe est au complet : la platine est débloquée.', 5000);
+        INSTRUMENTS.forEach((o, i) => envoler({ de: TETES[o.id], vers: PLATEAU, duree: 850, retard: i * 110, couleur: o.couleur, fin: i === INSTRUMENTS.length - 1 ? feter : null }));
+    }
+    debloquee = complet;
+}
+
+function dessinerVinyle([cx, cy], numero, t) {
+    const x0 = Math.round(cx), y0 = Math.round(cy), tour = t / 260;
+    for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) {
+        const r = Math.hypot(x, y);
+        if (r > 5.4) continue;
+        const reflet = Math.abs(Math.sin(Math.atan2(y, x) - tour)) < 0.3;
+        pixel([x0 + x, y0 + y], r < 0.6 ? '#fff6dc' : r < 2.3 ? ETIQUETTES[numero] : r > 4.6 ? '#080506' : reflet ? '#8a7a78' : '#241b1e');
+    }
+}
+
+function dessinerVols(t) {
+    for (let i = enVol.length - 1; i >= 0; i--) {
+        const v = enVol[i], age = (t - v.t - v.retard) / v.duree;
+        if (age < 0) continue;
+        if (age >= 1) { enVol.splice(i, 1); v.fin?.(); continue; }
+        const haut = Math.min(v.de[1], v.vers[1]) - 26;
+        const place = (a) => [0, 1].map((k) => (1 - a) ** 2 * v.de[k] + 2 * a * (1 - a) * (k ? haut : (v.de[0] + v.vers[0]) / 2) + a * a * v.vers[k]);
+        if (v.vinyle !== undefined) { dessinerVinyle(place(age), v.vinyle, t); continue; }
+        // Une note et sa traînée
+        for (let k = 6; k > 0; k--) if (age - k * 0.035 > 0) { ctx.globalAlpha = 0.75 - k * 0.1; pixel(place(age - k * 0.035), v.couleur, 2, 2); }
+        ctx.globalAlpha = 1;
+        const [x, y] = place(age).map(Math.round);
+        pixel([x - 2, y], '#ffffff', 3, 3);
+        pixel([x, y - 6], v.couleur, 1, 7);
+        pixel([x + 1, y - 6], v.couleur, 3, 2);
+    }
+    // Des cercles posés à plat, qui s'élargissent autour du plateau
+    for (let i = ondes.length - 1; i >= 0; i--) {
+        const age = (t - ondes[i]) / 700;
+        if (age >= 1) { ondes.splice(i, 1); continue; }
+        if (age < 0) continue;
+        ctx.globalAlpha = 1 - age;
+        for (let a = 0; a < 44; a++) { const s = a * Math.PI / 22, r = 8 + age * 22; pixel([PLATEAU[0] + Math.cos(s) * r, PLATEAU[1] + Math.sin(s) * r / 2], a % 2 ? '#ffbe55' : '#fff0c8'); }
+        ctx.globalAlpha = 1;
+    }
+}
+
+// Platine débloquée : le prochain vinyle sort des bacs et attend qu'on le choisisse
+function prochainVinyle(t) {
+    if (perso.vinyle !== null) return dessinerVinyle(mains(), perso.vinyle, sansAnimation.matches ? 0 : t);
+    if (!debloquee || enVol.length) return;
+    const souffle = sansAnimation.matches ? 0 : Math.sin(t / 420), [x, y] = SORTIE_BAC, centre = [x, y + souffle * 1.6];
+    const halo = ctx.createRadialGradient(...centre, 3, ...centre, 15);
+    halo.addColorStop(0, `rgba(255, 200, 100, ${0.6 + souffle * 0.15})`);
+    halo.addColorStop(1, 'rgba(255, 200, 100, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(Math.round(x) - 15, Math.round(y) - 17, 30, 34);
+    dessinerVinyle(centre, suivant(), sansAnimation.matches ? 0 : t);
+}
+
+// Bloquée : un cadenas, et quatre voyants qui s'allument avec les instruments
+const CADENAS = ['..###..', '.#...#.', '.#...#.', '#######', '#ooooo#', '#oo#oo#', '#ooooo#', '#######'];
+function dessinerCadenas(t) {
+    const montre = t < (cadenas?.jusqua ?? 0) ? cadenas.objet : survol?.disque ? survol : null;
+    if (!montre || debloquee) return false;
+    const refus = cadenas && !sansAnimation.matches ? Math.max(0, cadenas.jusqua - 2000 - t) : 0;       // il secoue la tête au clic
+    const x = Math.round((montre.zone.x0 + montre.zone.x1) / 2 - 3 + Math.sin(refus / 26) * (refus ? 2 : 0)), y = Math.round(montre.zone.y0) - 9;
+    ctx.fillStyle = 'rgba(15, 9, 8, 0.82)';
+    ctx.fillRect(x - 3, y - 2, 13, 16);
+    CADENAS.forEach((ligne, j) => [...ligne].forEach((signe, i) => { if (signe !== '.') pixel([x + i, y + j], signe === '#' ? '#ffbe55' : '#b06a24'); }));
+    INSTRUMENTS.forEach((o, i) => pixel([x - 2 + i * 3, y + 10], Musique.instrumentEntendu(o.id) ? o.couleur : '#54443e', 2, 2));
+    return true;
 }
 
 const NEON = P(64, 0, 34);
@@ -287,7 +421,7 @@ function platine() {
 }
 
 function fleche(t) {
-    if (!survol) return;
+    if (dessinerCadenas(t) || !survol) return;
     const x = Math.round((survol.zone.x0 + survol.zone.x1) / 2);
     const y = Math.round(survol.zone.y0) - 5 - (Math.floor(t / 300) % 2);
     [['#050403', 3, -1, 4], ['#ffbe55', 2, -1, 3]].forEach(([couleur, demi, dy, lignes]) => {
@@ -318,6 +452,8 @@ function dessiner(t) {
     lumieres(t);
     if (pas >= 0) lancerNotes(t, coups);
     dessinerNotes(t);
+    dessinerVols(t);
+    prochainVinyle(t);
     fleche(t);
 }
 
@@ -329,6 +465,7 @@ function boucler(t) {
         prochaine = t + 32;
         avancer(Math.min(0.2, (t - avant) / 1000));
         avant = t;
+        surveillerGroupe();
         dire(t);
         dessiner(t);
     }
@@ -373,7 +510,10 @@ ecran.addEventListener('pointerleave', () => { survol = null; });
 ecran.addEventListener('click', (e) => {
     const point = versScene(e), o = objetSous(point), sol = versSol(point);
     if (o) toucher(o);
-    else if (sol) marcherVers(sol);
+    else if (sol) {
+        messageJusqua = 0;
+        marcherVers(sol);
+    }
 });
 
 return { message };

@@ -615,7 +615,7 @@ return {
     enCours, lancer, arreter,
     basculer: () => (enCours() ? arreter() : lancer()),
     reveiller: ouvrir, jouerEnDirect, finirDirect, basculerPiste, basculerPas, instrumentEntendu,
-    choisirDisque, reglerTempo, reglerVolume, toutActiver, grilleVide, effacerOuRemettre,
+    choisirDisque, reglerTempo, reglerVolume, grilleVide, effacerOuRemettre,
     volume: () => niveau,
     encoder, decoder,
     suivre, eclat, niveaux,

@@ -323,6 +323,9 @@ meuble([18, 2, 36, 16], () => {
     boite(49, 5, 17.4, 1.6, 1.6, 2, ['#f4f0e6', '#c8c0b0', '#9a9284']);
 });
 
+// L'enceinte de droite est derrière les bacs : elle se dessine avant eux
+meuble([105, 3, 9, 9], () => enceinte(105, 3, false));
+
 // Deux bacs à vinyles
 meuble([118, 3, 28, 14], () => {
     ombreSol(117, 2, 30, 16);
@@ -345,7 +348,6 @@ meuble([118, 3, 28, 14], () => {
 });
 
 meuble([15, 75, 9, 9], () => enceinte(15, 75, true));
-meuble([105, 3, 9, 9], () => enceinte(105, 3, false));
 
 // La batterie, au milieu du tapis. Le tabouret est derrière.
 meuble([72, 42, 8, 5.5], () => { ombreSol(72, 42, 8, 6); fut(76, 45, 5, 4.4, 3, ['#5a4c50', '#3a3034', '#241d20'], '#c23b26'); }, 'siege');
